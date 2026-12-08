@@ -1,0 +1,442 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Dashboard | Freeport Safaris Admin</title>
+  <link rel="icon" href="/img/logo.webp" type="image/webp">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="/css/style.css" rel="stylesheet">
+  <link href="/css/admin.css" rel="stylesheet">
+  <script>if (!localStorage.getItem('fs-admin-token')) location.replace('/admin/login');</script>
+</head>
+<body class="admin">
+  <aside class="admin-sidebar" id="sidebar">
+    <a class="brand" href="/admin/"><img src="/img/logo.webp" alt=""><span><strong>Freeport Safaris</strong><br><small class="opacity-75">Admin dashboard</small></span></a>
+    <nav class="nav flex-column gap-1" id="adminNav">
+      <a class="nav-link" href="#overview" data-tab="overview"><i class="bi bi-speedometer2"></i>Overview</a>
+      <a class="nav-link" href="#bookings" data-tab="bookings"><i class="bi bi-calendar-check"></i>Bookings <span class="badge rounded-pill bg-warning text-dark" id="bBookings"></span></a>
+      <a class="nav-link" href="#tours" data-tab="tours"><i class="bi bi-map"></i><span class="label-tours">Tour packages</span> <span class="badge rounded-pill bg-warning text-dark" id="bTours"></span></a>
+      <a class="nav-link admin-only" href="#blog" data-tab="blog"><i class="bi bi-journal-richtext"></i>Daily blog</a>
+      <a class="nav-link admin-only" href="#moderation" data-tab="moderation"><i class="bi bi-chat-square-heart"></i>Comments &amp; reviews <span class="badge rounded-pill bg-warning text-dark" id="bModeration"></span></a>
+      <a class="nav-link admin-only" href="#messages" data-tab="messages"><i class="bi bi-envelope"></i>Messages <span class="badge rounded-pill bg-warning text-dark" id="bMessages"></span></a>
+      <a class="nav-link admin-only" href="#people" data-tab="people"><i class="bi bi-people"></i>Operators &amp; staff <span class="badge rounded-pill bg-warning text-dark" id="bPeople"></span></a>
+      <a class="nav-link admin-only" href="#site" data-tab="site"><i class="bi bi-images"></i>Website images &amp; text</a>
+      <a class="nav-link admin-only" href="#email" data-tab="email"><i class="bi bi-envelope-at"></i>Email settings <span class="badge rounded-pill bg-danger" id="bEmail"></span></a>
+      <a class="nav-link" href="#account" data-tab="account"><i class="bi bi-person-circle"></i>My profile</a>
+      <hr class="border-light opacity-25">
+      <a class="nav-link" href="/" target="_blank" rel="noopener"><i class="bi bi-box-arrow-up-right"></i>View website</a>
+      <a class="nav-link" href="#" id="logout"><i class="bi bi-box-arrow-left"></i>Log out</a>
+    </nav>
+  </aside>
+
+  <main class="admin-main">
+    <div class="admin-top">
+      <div class="d-flex align-items-center gap-2">
+        <button class="btn btn-outline-secondary admin-burger" id="burger" aria-label="Open menu"><i class="bi bi-list"></i></button>
+        <h1 class="h3 mb-0" id="tabTitle">Overview</h1>
+      </div>
+      <div class="small text-muted text-end" id="whoami"></div>
+    </div>
+
+    <!-- Overview -->
+    <section data-section="overview">
+      <div id="alerts"></div>
+      <div class="row g-3 mb-4" id="stats"></div>
+      <div class="row g-4">
+        <div class="col-lg-7"><div class="panel mb-4"><div class="d-flex justify-content-between mb-3"><h2 class="h5 mb-0">Latest bookings</h2><a href="#bookings">View all</a></div><div id="recentBookings"></div></div>
+          <div class="panel admin-only"><div class="d-flex justify-content-between mb-3"><h2 class="h5 mb-0">Latest messages</h2><a href="#messages">Open inbox</a></div><div id="recentMessages"></div></div></div>
+        <div class="col-lg-5"><div class="panel"><h2 class="h5">Quick actions</h2>
+          <div class="d-grid gap-2">
+            <button class="btn btn-terra admin-only" data-action="new-post"><i class="bi bi-camera me-1"></i>Write today's blog post</button>
+            <button class="btn btn-green" data-action="new-tour"><i class="bi bi-plus-circle me-1"></i>Add a tour package</button>
+            <a class="btn btn-outline-green admin-only" href="#site"><i class="bi bi-images me-1"></i>Change website images &amp; text</a>
+            <a class="btn btn-outline-green admin-only" href="#moderation"><i class="bi bi-check2-square me-1"></i>Moderate comments &amp; reviews</a>
+            <a class="btn btn-outline-green" href="#account"><i class="bi bi-person-circle me-1"></i>Edit my profile &amp; photo</a>
+          </div></div></div>
+      </div>
+    </section>
+
+    <!-- Bookings -->
+    <section data-section="bookings" class="d-none">
+      <div class="panel">
+        <div class="d-flex flex-wrap gap-2 justify-content-between mb-3">
+          <div class="btn-group" role="group" aria-label="Filter bookings" id="bookingFilter">
+            <button class="btn btn-sm btn-outline-green active" data-status="">All</button>
+            <button class="btn btn-sm btn-outline-green" data-status="Pending">Pending</button>
+            <button class="btn btn-sm btn-outline-green" data-status="Confirmed">Confirmed</button>
+            <button class="btn btn-sm btn-outline-green" data-status="Cancelled">Cancelled</button>
+          </div>
+          <div class="d-flex gap-2"><input class="form-control form-control-sm" id="bookingSearch" placeholder="Search name, email, ref…" aria-label="Search bookings">
+            <button class="btn btn-sm btn-outline-secondary text-nowrap" id="exportCsv"><i class="bi bi-download me-1"></i>CSV</button></div>
+        </div>
+        <div class="table-responsive"><table class="table table-hover align-middle">
+          <thead><tr><th>Ref</th><th>Client</th><th>Tour</th><th>Travel date</th><th>Guests</th><th>Status</th><th class="text-end">Actions</th></tr></thead>
+          <tbody id="bookingRows"></tbody></table></div>
+      </div>
+    </section>
+
+    <!-- Tours -->
+    <section data-section="tours" class="d-none">
+      <div class="panel">
+        <div class="d-flex justify-content-between mb-3 gap-2"><p class="text-muted mb-0" id="toursHelp">Create, edit or remove tour packages. Changes appear on the website immediately.</p>
+          <button class="btn btn-terra" data-action="new-tour"><i class="bi bi-plus-lg me-1"></i>New tour</button></div>
+        <div class="table-responsive"><table class="table table-hover">
+          <thead><tr><th></th><th>Tour</th><th>Country</th><th>Days</th><th>Price (USD)</th><th>Status</th><th class="text-end">Actions</th></tr></thead>
+          <tbody id="tourRows"></tbody></table></div>
+      </div>
+    </section>
+
+    <!-- Blog -->
+    <section data-section="blog" class="d-none">
+      <div class="panel">
+        <div class="d-flex justify-content-between mb-3"><p class="text-muted mb-0">Write daily posts and upload photos straight from your computer or phone.</p>
+          <button class="btn btn-terra" data-action="new-post"><i class="bi bi-plus-lg me-1"></i>New post</button></div>
+        <div class="table-responsive"><table class="table table-hover">
+          <thead><tr><th></th><th>Title</th><th>Category</th><th>Date</th><th>Status</th><th class="text-end">Actions</th></tr></thead>
+          <tbody id="postRows"></tbody></table></div>
+      </div>
+    </section>
+
+    <!-- Moderation -->
+    <section data-section="moderation" class="d-none">
+      <ul class="nav nav-pills mb-3 gap-2">
+        <li class="nav-item"><button class="nav-link active" data-mod="comments">Blog comments <span class="badge bg-warning text-dark" id="cPending"></span></button></li>
+        <li class="nav-item"><button class="nav-link" data-mod="reviews">Reviews <span class="badge bg-warning text-dark" id="rPending"></span></button></li>
+        <li class="nav-item"><button class="nav-link" data-mod="questions">Tour questions <span class="badge bg-warning text-dark" id="qPending"></span></button></li>
+      </ul>
+      <div class="d-flex gap-2 mb-3" id="modFilter">
+        <button class="btn btn-sm btn-outline-green active" data-mstatus="pending">Pending approval</button>
+        <button class="btn btn-sm btn-outline-green" data-mstatus="approved">Published</button>
+        <button class="btn btn-sm btn-outline-green" data-mstatus="">All</button>
+      </div>
+      <div class="d-flex flex-column gap-3" id="modList"></div>
+    </section>
+
+    <!-- Messages -->
+    <section data-section="messages" class="d-none">
+      <div class="d-flex flex-column gap-3" id="msgList"></div>
+    </section>
+
+    <!-- Operators & staff -->
+    <section data-section="people" class="d-none">
+      <div class="d-flex flex-wrap gap-2 justify-content-between mb-3">
+        <div class="btn-group" role="group" aria-label="Filter accounts" id="peopleFilter">
+          <button class="btn btn-sm btn-outline-green active" data-pstatus="pending">Waiting for approval</button>
+          <button class="btn btn-sm btn-outline-green" data-pstatus="approved">Approved</button>
+          <button class="btn btn-sm btn-outline-green" data-pstatus="other">Rejected / suspended</button>
+          <button class="btn btn-sm btn-outline-green" data-pstatus="">All</button>
+        </div>
+        <button class="btn btn-terra" id="addPerson"><i class="bi bi-person-plus me-1"></i>Add an account</button>
+      </div>
+      <div class="d-flex flex-column gap-3" id="peopleList"></div>
+    </section>
+
+    <!-- Website images & text -->
+    <section data-section="site" class="d-none">
+      <form id="siteForm" novalidate>
+        <div class="row g-4">
+          <div class="col-xl-7">
+            <div class="panel mb-4">
+              <div class="d-flex justify-content-between align-items-center"><h2 class="h5 mb-0">Home page video</h2>
+                <div class="form-check form-switch mb-0"><input class="form-check-input" type="checkbox" id="sVideoOn"><label class="form-check-label" for="sVideoOn">Show video</label></div></div>
+              <p class="text-muted small mt-1">Plays silently behind the headline. When it is off (or a visitor's phone saves data), the photos below are shown instead. MP4, up to 80 MB; short clips of 10-30 seconds work best.</p>
+              <video id="videoPreview" class="w-100 rounded-3 bg-dark mb-2" style="max-height:260px" muted loop playsinline controls></video>
+              <div class="d-flex flex-wrap gap-2 align-items-center">
+                <button type="button" class="btn btn-sm btn-outline-green" id="changeVideo"><i class="bi bi-camera-reels me-1"></i>Upload a new video</button>
+                <input type="file" accept="video/mp4,video/webm,video/quicktime" hidden id="videoInput">
+                <span class="small text-muted" id="videoStatus"></span>
+              </div>
+              <div class="row g-3 mt-1"><div class="col-6 col-md-4"><div class="img-pick" data-key="hero_video_poster" data-label="Picture shown while the video loads"></div></div></div>
+            </div>
+            <div class="panel mb-4">
+              <h2 class="h5">Home page photos (used when the video is off)</h2>
+              <p class="text-muted small">The big pictures that slide behind the headline on the home page. Drag in as many as you like; the starred one shows first.</p>
+              <div class="dropzone" data-target="hero"><i class="bi bi-images fs-3 d-block"></i>Drag photos here or <u>tap to choose</u><input type="file" accept="image/*" multiple hidden></div>
+              <div class="upload-preview mt-2" id="heroImages"></div>
+              <div class="row g-3 mt-2">
+                <div class="col-12"><label class="form-label" for="sEyebrow">Small text above the headline</label><input class="form-control" id="sEyebrow" name="hero_eyebrow" maxlength="160"></div>
+                <div class="col-12"><label class="form-label" for="sTitle">Headline</label><input class="form-control" id="sTitle" name="hero_title" maxlength="160"></div>
+                <div class="col-12"><label class="form-label" for="sSub">Text under the headline</label><textarea class="form-control" id="sSub" name="hero_subtitle" rows="3" maxlength="400"></textarea></div>
+              </div>
+            </div>
+            <div class="panel">
+              <h2 class="h5">"Not sure where to start?" box</h2>
+              <div class="row g-3">
+                <div class="col-12"><label class="form-label" for="sCtaT">Title</label><input class="form-control" id="sCtaT" name="cta_title" maxlength="160"></div>
+                <div class="col-12"><label class="form-label" for="sCtaX">Text</label><textarea class="form-control" id="sCtaX" name="cta_text" rows="2" maxlength="400"></textarea></div>
+                <div class="col-12"><label class="form-label" for="sDeal">"Deal of the day" note <small class="text-muted">(give a tour the "Deal of the day" label to show it on the home page)</small></label><input class="form-control" id="sDeal" name="deal_note" maxlength="300"></div>
+              </div>
+            </div>
+            <div class="panel mt-4">
+              <h2 class="h5">Payment details <small class="text-muted fw-normal">(shown on the Payment Methods page)</small></h2>
+              <p class="text-muted small">Leave a box empty to hide it. Visitors are told to ask you for details that are not filled in.</p>
+              <div class="row g-3">
+                <div class="col-md-4"><label class="form-label" for="pDep">Deposit (%)</label><input class="form-control" id="pDep" name="deposit_percent" inputmode="numeric" maxlength="3" placeholder="e.g. 30"></div>
+                <div class="col-md-8"><label class="form-label" for="pBank">Bank name</label><input class="form-control" id="pBank" name="bank_name" maxlength="120"></div>
+                <div class="col-md-6"><label class="form-label" for="pBranch">Branch</label><input class="form-control" id="pBranch" name="bank_branch" maxlength="120"></div>
+                <div class="col-md-6"><label class="form-label" for="pSwift">SWIFT / BIC code</label><input class="form-control" id="pSwift" name="bank_swift" maxlength="20"></div>
+                <div class="col-md-6"><label class="form-label" for="pAccName">Account name</label><input class="form-control" id="pAccName" name="bank_account_name" maxlength="160"></div>
+                <div class="col-md-6"><label class="form-label" for="pAccNo">Account number</label><input class="form-control" id="pAccNo" name="bank_account_number" maxlength="60"></div>
+                <div class="col-12"><label class="form-label" for="pMomo">Mobile money</label><textarea class="form-control" id="pMomo" name="mobile_money" rows="2" maxlength="300" placeholder="e.g. MTN MoMo: 07XX XXX XXX (Registered name)"></textarea></div>
+                <div class="col-12"><label class="form-label" for="pCard">Card payment link <small class="text-muted">(https://, optional)</small></label><input class="form-control" id="pCard" name="card_payment_url" maxlength="500" placeholder="https://"></div>
+                <div class="col-12"><label class="form-label" for="pNotes">Extra payment notes</label><textarea class="form-control" id="pNotes" name="payment_notes" rows="2" maxlength="1500"></textarea></div>
+              </div>
+            </div>
+            <div class="panel mt-4">
+              <div class="d-flex justify-content-between align-items-center mb-2"><h2 class="h5 mb-0">Team members on the About page</h2><button type="button" class="btn btn-sm btn-outline-green" id="addMember"><i class="bi bi-plus-lg me-1"></i>Add person</button></div>
+              <p class="text-muted small">Guides, drivers and planners who do not need a login. People with dashboard accounts manage their own photo under My profile.</p>
+              <div id="memberEditor" class="d-flex flex-column gap-2"></div>
+            </div>
+            <div class="panel mt-4">
+              <div class="d-flex justify-content-between align-items-center mb-2"><h2 class="h5 mb-0">FAQs</h2><button type="button" class="btn btn-sm btn-outline-green" id="addFaq"><i class="bi bi-plus-lg me-1"></i>Add question</button></div>
+              <p class="text-muted small">Shown on the FAQs page.</p>
+              <div id="faqEditor" class="d-flex flex-column gap-2"></div>
+            </div>
+            <div class="panel mt-4">
+              <h2 class="h5">Booking conditions</h2>
+              <p class="text-muted small">Shown on the Booking Conditions page. Start a line with <code>## </code> to make a heading; leave a blank line between paragraphs. <strong>Please check this text with your own policies.</strong></p>
+              <textarea class="form-control font-monospace small" id="sTerms" name="terms_text" rows="14" maxlength="30000"></textarea>
+            </div>
+          </div>
+          <div class="col-xl-5">
+            <div class="panel mb-4">
+              <h2 class="h5">Page banners &amp; logo</h2>
+              <p class="text-muted small">Click a picture to replace it.</p>
+              <div class="row g-3" id="singleImages">
+                <div class="col-6"><div class="img-pick" data-key="logo" data-label="Logo"></div></div>
+                <div class="col-6"><div class="img-pick" data-key="banner_tours" data-label="Tours page"></div></div>
+                <div class="col-6"><div class="img-pick" data-key="banner_blog" data-label="Blog pages"></div></div>
+                <div class="col-6"><div class="img-pick" data-key="banner_contact" data-label="Contact page"></div></div>
+                <div class="col-6"><div class="img-pick" data-key="banner_operators" data-label="Partner operators page"></div></div>
+                <div class="col-6"><div class="img-pick" data-key="banner_about" data-label="About &amp; vehicles pages"></div></div>
+                <div class="col-6"><div class="img-pick" data-key="banner_travel" data-label="Travel guide &amp; FAQ pages"></div></div>
+                <div class="col-6"><div class="img-pick" data-key="about_image" data-label="About photo"></div></div>
+                <div class="col-6"><div class="img-pick" data-key="vehicle_image" data-label="Safari vehicle photo"></div></div>
+              </div>
+            </div>
+            <div class="panel mb-4">
+              <h2 class="h5">Destination pictures</h2>
+              <p class="text-muted small">Shown in "Popular destinations" and on the Destinations page.</p>
+              <div class="row g-3">
+                <div class="col-6"><div class="img-pick" data-key="dest_uganda" data-label="Uganda"></div></div>
+                <div class="col-6"><div class="img-pick" data-key="dest_rwanda" data-label="Rwanda"></div></div>
+                <div class="col-6"><div class="img-pick" data-key="dest_kenya" data-label="Kenya"></div></div>
+                <div class="col-6"><div class="img-pick" data-key="dest_tanzania" data-label="Tanzania"></div></div>
+                <div class="col-6"><div class="img-pick" data-key="dest_zanzibar" data-label="Zanzibar"></div></div>
+                <div class="col-6"><div class="img-pick" data-key="dest_burundi" data-label="Burundi"></div></div>
+              </div>
+            </div>
+            <div class="panel">
+              <h2 class="h5">Other pictures</h2>
+              <ul class="small text-muted mb-0">
+                <li><strong>Tour photos:</strong> edit a tour in <a href="#tours">Tour packages</a>.</li>
+                <li><strong>Blog &amp; gallery photos:</strong> add them to posts in <a href="#blog">Daily blog</a>. The home page gallery shows them automatically.</li>
+                <li><strong>Team photos:</strong> each person changes their own in <a href="#account">My profile</a>.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+        <div class="d-flex justify-content-end gap-2 mt-4 sticky-bottom bg-body py-3">
+          <a class="btn btn-outline-secondary" href="/" target="_blank" rel="noopener">Preview website</a>
+          <button class="btn btn-terra btn-lg" type="submit"><i class="bi bi-check-lg me-1"></i>Save website changes</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- Email settings -->
+    <section data-section="email" class="d-none">
+      <div class="row g-4">
+        <div class="col-xl-7">
+          <div class="panel">
+            <div id="emailStatus" class="mb-3"></div>
+            <form id="emailForm" class="row g-3" novalidate>
+              <div class="col-12"><label class="form-label" for="eProvider">Send emails with</label>
+                <select class="form-select" id="eProvider" name="provider">
+                  <option value="gmail">Gmail (recommended)</option>
+                  <option value="smtp">Another email provider (SMTP)</option>
+                  <option value="resend">Resend</option>
+                </select></div>
+              <div class="col-md-8 smtp-only"><label class="form-label" for="eHost">SMTP server</label><input class="form-control" id="eHost" name="host" placeholder="mail.yourdomain.com"></div>
+              <div class="col-md-4 smtp-only"><label class="form-label" for="ePort">Port</label><input class="form-control" type="number" id="ePort" name="port" placeholder="465"></div>
+              <div class="col-12 smtp-only"><div class="form-check"><input class="form-check-input" type="checkbox" id="eSecure" name="secure" checked><label class="form-check-label" for="eSecure">Use SSL/TLS (port 465)</label></div></div>
+              <div class="col-md-6 mail-user"><label class="form-label" for="eUser">Email address</label><input class="form-control" type="email" id="eUser" name="user" placeholder="brianlezen@gmail.com" autocomplete="off"></div>
+              <div class="col-md-6 mail-user"><label class="form-label" for="ePass"><span id="passLabel">Gmail App Password</span></label><input class="form-control" type="password" id="ePass" name="pass" autocomplete="new-password" placeholder="abcd efgh ijkl mnop"><div class="form-text" id="passHint"></div></div>
+              <div class="col-12 resend-only"><label class="form-label" for="eResend">Resend API key</label><input class="form-control" type="password" id="eResend" name="resend_key" autocomplete="off"><div class="form-text" id="resendHint"></div></div>
+              <div class="col-md-6 resend-only"><label class="form-label" for="eFrom">Send from address</label><input class="form-control" type="email" id="eFrom" name="from" placeholder="bookings@yourdomain.com"></div>
+              <div class="col-md-6"><label class="form-label" for="eFromName">Sender name</label><input class="form-control" id="eFromName" name="from_name" placeholder="Freeport Safaris"></div>
+              <div class="col-12"><label class="form-label" for="eFooter">Message at the bottom of every email <small class="text-muted">(optional)</small></label><textarea class="form-control" id="eFooter" name="footer_note" rows="2" maxlength="600" placeholder="e.g. Karibu! Ask us about our special rates for groups of 4 or more."></textarea></div>
+              <div class="col-12 d-flex flex-wrap gap-2">
+                <button class="btn btn-terra" type="submit"><i class="bi bi-check-lg me-1"></i>Save</button>
+                <button class="btn btn-outline-green" type="button" id="previewEmail"><i class="bi bi-eye me-1"></i>Preview email design</button>
+                <div class="input-group w-auto flex-grow-1" style="max-width:420px"><input class="form-control" type="email" id="testTo" placeholder="Send test to…" aria-label="Test email address"><button class="btn btn-green" type="button" id="sendTest"><i class="bi bi-send me-1"></i>Send test email</button></div>
+              </div>
+            </form>
+          </div>
+        </div>
+        <div class="col-xl-5">
+          <div class="panel">
+            <h2 class="h5"><i class="bi bi-google me-1"></i>How to get a Gmail App Password</h2>
+            <ol class="small lh-lg ps-3">
+              <li>Sign in to the Gmail account at <a href="https://myaccount.google.com/security" target="_blank" rel="noopener">myaccount.google.com/security</a>.</li>
+              <li>Turn on <strong>2-Step Verification</strong> if it is off.</li>
+              <li>Open <a href="https://myaccount.google.com/apppasswords" target="_blank" rel="noopener">myaccount.google.com/apppasswords</a>.</li>
+              <li>Type a name such as <em>Freeport website</em> and press <strong>Create</strong>.</li>
+              <li>Copy the 16-letter password into the box here and press <strong>Save</strong>, then <strong>Send test email</strong>.</li>
+            </ol>
+            <p class="small text-muted mb-2">Your normal Gmail password will not work. Gmail allows about 500 emails a day.</p>
+            <p class="small text-muted mb-0">Alerts go to: <span id="alertEmails"></span>. If a client says an email didn't arrive, ask them to check their <strong>Spam</strong> folder.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- My profile -->
+    <section data-section="account" class="d-none">
+      <div class="row g-4">
+        <div class="col-lg-7"><div class="panel">
+          <h2 class="h5">My profile</h2>
+          <form id="profileForm" class="row g-3" novalidate>
+            <div class="col-12 d-flex align-items-center gap-3">
+              <div class="profile-photo" id="profilePhoto" role="button" tabindex="0" aria-label="Change photo"></div>
+              <div><button type="button" class="btn btn-sm btn-outline-green" id="changePhoto"><i class="bi bi-camera me-1"></i>Change photo</button>
+                <button type="button" class="btn btn-sm btn-link text-danger" id="removePhoto">Remove</button>
+                <input type="file" accept="image/*" hidden id="photoInput"><div class="form-text">Square photos look best.</div></div>
+            </div>
+            <div class="col-md-6"><label class="form-label" for="prName">Full name *</label><input class="form-control" id="prName" name="name" required maxlength="120"></div>
+            <div class="col-md-6"><label class="form-label" for="prTitle">Job title</label><input class="form-control" id="prTitle" name="title" maxlength="80" placeholder="e.g. Chief Executive Officer"></div>
+            <div class="col-md-6"><label class="form-label" for="prCompany">Company</label><input class="form-control" id="prCompany" name="company" maxlength="150"></div>
+            <div class="col-md-6"><label class="form-label" for="prPhone">Phone / WhatsApp</label><input class="form-control" id="prPhone" name="phone" maxlength="40"></div>
+            <div class="col-12"><label class="form-label" for="prWeb">Website</label><input class="form-control" id="prWeb" name="website" maxlength="200" placeholder="https://"></div>
+            <div class="col-12"><label class="form-label" for="prBio">About me / my company</label><textarea class="form-control" id="prBio" name="bio" rows="3" maxlength="1000"></textarea></div>
+            <div class="col-12"><div class="form-check form-switch"><input class="form-check-input" type="checkbox" id="prShow" name="show_on_site"><label class="form-check-label" for="prShow" id="prShowLabel">Show me on the website</label></div></div>
+            <div class="col-12"><button class="btn btn-terra" type="submit"><i class="bi bi-check-lg me-1"></i>Save profile</button></div>
+          </form>
+        </div></div>
+        <div class="col-lg-5"><div class="panel"><h2 class="h5">Change password</h2>
+          <form id="pwForm" class="row g-3" novalidate>
+            <div class="col-12"><label class="form-label" for="pwCur">Current password</label><input class="form-control" type="password" id="pwCur" name="current" required autocomplete="current-password"></div>
+            <div class="col-12"><label class="form-label" for="pwNew">New password (min 10 characters)</label><input class="form-control" type="password" id="pwNew" name="next" required minlength="10" autocomplete="new-password"></div>
+            <div class="col-12"><button class="btn btn-green" type="submit">Update password</button></div>
+          </form></div></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Tour modal -->
+  <div class="modal fade" id="tourModal" tabindex="-1" aria-labelledby="tourModalTitle" aria-hidden="true"><div class="modal-dialog modal-xl modal-dialog-scrollable"><div class="modal-content">
+    <form id="tourForm" novalidate>
+      <div class="modal-header"><h2 class="modal-title h5" id="tourModalTitle">Tour package</h2><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button></div>
+      <div class="modal-body"><div class="row g-3">
+        <input type="hidden" name="id">
+        <div class="col-12 operator-only"><div class="alert alert-info small mb-0"><i class="bi bi-info-circle me-1"></i>After you save, the Freeport Safaris team reviews the tour and then publishes it on the website. Edits are reviewed again.</div></div>
+        <div class="col-md-8"><label class="form-label" for="tTitle">Title *</label><input class="form-control" id="tTitle" name="title" required maxlength="150"></div>
+        <div class="col-md-4"><label class="form-label" for="tCat">Category *</label><input class="form-control" id="tCat" name="category" list="catList" required maxlength="60"><datalist id="catList"><option>Primates</option><option>Wildlife</option><option>Adventure</option><option>Culture</option><option>Beach</option></datalist></div>
+        <div class="col-md-3"><label class="form-label" for="tCountry">Country *</label><input class="form-control" id="tCountry" name="country" list="countryList" required maxlength="60"><datalist id="countryList"><option>Uganda</option><option>Kenya</option><option>Tanzania</option><option>Rwanda</option></datalist></div>
+        <div class="col-md-5"><label class="form-label" for="tDest">Destination / park *</label><input class="form-control" id="tDest" name="destination" required maxlength="150"></div>
+        <div class="col-6 col-md-2"><label class="form-label" for="tDays">Days *</label><input class="form-control" type="number" id="tDays" name="duration_days" min="1" max="60" required></div>
+        <div class="col-6 col-md-2"><label class="form-label" for="tPrice">Price USD *</label><input class="form-control" type="number" id="tPrice" name="price_usd" min="0" required></div>
+        <div class="col-12"><label class="form-label" for="tSummary">Short summary * <small class="text-muted">(shown on cards)</small></label><input class="form-control" id="tSummary" name="summary" required maxlength="300"></div>
+        <div class="col-12"><label class="form-label" for="tDesc">Full description</label><textarea class="form-control" id="tDesc" name="description" rows="4" maxlength="8000"></textarea></div>
+        <div class="col-md-6"><label class="form-label" for="tHigh">Highlights <small class="text-muted">(one per line)</small></label><textarea class="form-control" id="tHigh" name="highlights" rows="4"></textarea></div>
+        <div class="col-md-4"><label class="form-label" for="tStyle">Safari type</label><input class="form-control" id="tStyle" name="style" list="styleList" maxlength="60"><datalist id="styleList"><option>Luxury</option><option>Midrange</option><option>Budget</option><option>Family</option><option>Honeymoon</option><option>Birding</option></datalist></div>
+        <div class="col-md-4"><label class="form-label" for="tGroup">Group size</label><input class="form-control" id="tGroup" name="group_size" maxlength="60" placeholder="e.g. 2-7 people"></div>
+        <div class="col-md-4"><label class="form-label" for="tTransport">Transport</label><input class="form-control" id="tTransport" name="transport" maxlength="80" placeholder="e.g. Private 4x4 Land Cruiser"></div>
+        <div class="col-md-6"><label class="form-label" for="tArrival">Arrival / pick-up information</label><textarea class="form-control" id="tArrival" name="arrival_info" rows="2" maxlength="1000" placeholder="e.g. Pick-up from your hotel in Kampala or Entebbe Airport."></textarea></div>
+        <div class="col-md-6"><label class="form-label" for="tDeparture">End of tour / drop-off information</label><textarea class="form-control" id="tDeparture" name="departure_info" rows="2" maxlength="1000" placeholder="e.g. Drop-off at your hotel or Entebbe Airport."></textarea></div>
+        <div class="col-12">
+          <div class="d-flex justify-content-between align-items-center mb-2"><span class="form-label mb-0 fw-bold">Day-by-day itinerary</span><button type="button" class="btn btn-sm btn-outline-green" id="addDay"><i class="bi bi-plus-lg me-1"></i>Add day</button></div>
+          <p class="small text-muted mb-2">For each day add a photo, the main destination, a description and the activities, so travellers know exactly what they will do.</p>
+          <div id="dayEditor" class="d-flex flex-column gap-3"></div>
+        </div>
+        <div class="col-md-6"><label class="form-label" for="tInc">Included <small class="text-muted">(one per line)</small></label><textarea class="form-control" id="tInc" name="includes" rows="3"></textarea></div>
+        <div class="col-md-6"><label class="form-label" for="tExc">Not included <small class="text-muted">(one per line)</small></label><textarea class="form-control" id="tExc" name="excludes" rows="3"></textarea></div>
+        <div class="col-12"><span class="form-label d-block">Photos <small class="text-muted">(first photo, or the one you star, is the cover)</small></span>
+          <div class="dropzone" data-target="tour"><i class="bi bi-cloud-arrow-up fs-3 d-block"></i>Drag photos here or <u>tap to choose</u> from your computer or phone<input type="file" accept="image/*" multiple hidden></div>
+          <div class="upload-preview mt-2" id="tourImages"></div></div>
+        <div class="col-md-4 admin-only"><label class="form-label" for="tBadge">Label on the tour</label><select class="form-select" id="tBadge" name="badge"><option value="">None</option><option>Best seller</option><option>Best value</option><option>Editor choice</option><option>Deal of the day</option></select></div>
+        <div class="col-md-8 d-flex gap-4 align-items-end admin-only">
+          <div class="form-check form-switch"><input class="form-check-input" type="checkbox" id="tFeat" name="featured"><label class="form-check-label" for="tFeat">Featured on home page</label></div>
+          <div class="form-check form-switch"><input class="form-check-input" type="checkbox" id="tActive" name="active" checked><label class="form-check-label" for="tActive">Published</label></div>
+        </div>
+      </div></div>
+      <div class="modal-footer"><button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button><button class="btn btn-terra" type="submit"><i class="bi bi-check-lg me-1"></i>Save tour</button></div>
+    </form>
+  </div></div></div>
+
+  <!-- Post modal -->
+  <div class="modal fade" id="postModal" tabindex="-1" aria-labelledby="postModalTitle" aria-hidden="true"><div class="modal-dialog modal-xl modal-dialog-scrollable"><div class="modal-content">
+    <form id="postForm" novalidate>
+      <div class="modal-header"><h2 class="modal-title h5" id="postModalTitle">Blog post</h2><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button></div>
+      <div class="modal-body"><div class="row g-3">
+        <input type="hidden" name="id">
+        <div class="col-md-8"><label class="form-label" for="pTitle">Title *</label><input class="form-control" id="pTitle" name="title" required maxlength="200"></div>
+        <div class="col-md-4"><label class="form-label" for="pCat">Category</label><input class="form-control" id="pCat" name="category" list="postCats" maxlength="60" placeholder="Safari Diaries"><datalist id="postCats"><option>Safari Diaries</option><option>Travel Tips</option><option>Wildlife</option><option>Culture</option><option>News</option></datalist></div>
+        <div class="col-12"><label class="form-label" for="pExcerpt">Short excerpt <small class="text-muted">(optional, auto-generated if empty)</small></label><input class="form-control" id="pExcerpt" name="excerpt" maxlength="400"></div>
+        <div class="col-12"><div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-1"><label class="form-label mb-0" for="pContent">Story *</label>
+            <div class="btn-group btn-group-sm" role="group" aria-label="Story tools">
+              <button type="button" class="btn btn-outline-green" id="insertPhoto"><i class="bi bi-image me-1"></i>Insert photo here</button>
+              <button type="button" class="btn btn-outline-secondary" id="insertHeading"><i class="bi bi-type-h2 me-1"></i>Heading</button>
+              <button type="button" class="btn btn-outline-secondary" id="insertBold"><i class="bi bi-type-bold"></i></button>
+            </div><input type="file" accept="image/*" hidden id="inlinePhotoInput"></div>
+          <textarea class="form-control" id="pContent" name="content" rows="14" required></textarea>
+          <div class="form-text">Put the cursor where you want a photo and press <strong>Insert photo here</strong>, so text and photos follow each other. Leave a blank line between paragraphs. <code>## </code> starts a heading and <code>**words**</code> makes words bold. Edit the text inside <code>![...]</code> to change a photo's caption.</div></div>
+        <div class="col-12"><span class="form-label d-block">Photos</span>
+          <div class="dropzone" data-target="post"><i class="bi bi-camera fs-3 d-block"></i>Drag photos here or <u>tap to choose</u> (you can select many at once)<input type="file" accept="image/*" multiple hidden></div>
+          <div class="upload-preview mt-2" id="postImages"></div></div>
+        <div class="col-md-6"><label class="form-label" for="pAuthor">Author</label><input class="form-control" id="pAuthor" name="author" maxlength="80"></div>
+        <div class="col-md-6 d-flex align-items-end"><div class="form-check form-switch"><input class="form-check-input" type="checkbox" id="pPub" name="published" checked><label class="form-check-label" for="pPub">Publish now (untick to save as draft)</label></div></div>
+      </div></div>
+      <div class="modal-footer"><button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button><button class="btn btn-terra" type="submit"><i class="bi bi-check-lg me-1"></i>Save post</button></div>
+    </form>
+  </div></div></div>
+
+  <!-- Add account modal -->
+  <div class="modal fade" id="personModal" tabindex="-1" aria-labelledby="personTitle" aria-hidden="true"><div class="modal-dialog"><div class="modal-content">
+    <form id="personForm" novalidate>
+      <div class="modal-header"><h2 class="modal-title h5" id="personTitle">Add an account</h2><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button></div>
+      <div class="modal-body row g-3">
+        <div class="col-12"><label class="form-label" for="npRole">Type</label><select class="form-select" id="npRole" name="role"><option value="operator">Partner operator (own tours only)</option><option value="admin">Administrator (full access)</option></select></div>
+        <div class="col-md-6"><label class="form-label" for="npName">Full name *</label><input class="form-control" id="npName" name="name" required maxlength="120"></div>
+        <div class="col-md-6"><label class="form-label" for="npEmail">Email *</label><input class="form-control" type="email" id="npEmail" name="email" required></div>
+        <div class="col-md-6"><label class="form-label" for="npCompany">Company</label><input class="form-control" id="npCompany" name="company" maxlength="150"></div>
+        <div class="col-md-6"><label class="form-label" for="npPhone">Phone</label><input class="form-control" id="npPhone" name="phone" maxlength="40"></div>
+        <div class="col-12"><label class="form-label" for="npPw">Temporary password * <small class="text-muted">(min 10 characters, share it with them)</small></label><input class="form-control" id="npPw" name="password" required minlength="10" autocomplete="new-password"></div>
+      </div>
+      <div class="modal-footer"><button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button><button class="btn btn-terra" type="submit">Create account</button></div>
+    </form>
+  </div></div></div>
+
+  <!-- Email preview modal -->
+  <div class="modal fade" id="emailPreviewModal" tabindex="-1" aria-labelledby="emailPreviewTitle" aria-hidden="true"><div class="modal-dialog modal-lg modal-dialog-scrollable"><div class="modal-content">
+    <div class="modal-header flex-wrap gap-2"><h2 class="modal-title h5 me-auto" id="emailPreviewTitle">Email design preview</h2>
+      <select class="form-select form-select-sm w-auto" id="previewType" aria-label="Which email">
+        <option value="booking">Booking received (to client)</option><option value="confirmed">Trip confirmed (to client)</option><option value="thanks">Thank you for your message</option><option value="reply">Your reply to a message</option>
+      </select>
+      <button type="button" class="btn-close ms-2" data-bs-dismiss="modal" aria-label="Close"></button></div>
+    <div class="modal-body p-0 bg-light"><div class="small text-muted px-3 pt-2" id="previewSubject"></div><iframe id="previewFrame" title="Email preview" style="width:100%;height:70vh;border:0;background:#efe9df"></iframe></div>
+  </div></div></div>
+
+  <!-- Reply modal -->
+  <div class="modal fade" id="replyModal" tabindex="-1" aria-labelledby="replyTitle" aria-hidden="true"><div class="modal-dialog modal-lg"><div class="modal-content">
+    <form id="replyForm" novalidate>
+      <div class="modal-header"><h2 class="modal-title h5" id="replyTitle">Reply</h2><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button></div>
+      <div class="modal-body">
+        <input type="hidden" name="id">
+        <div class="small text-muted mb-2" id="replyTo"></div>
+        <blockquote class="small text-muted border-start border-3 ps-3 mb-3" id="replyQuote" style="white-space:pre-wrap;max-height:160px;overflow:auto"></blockquote>
+        <label class="form-label" for="replyBody">Your reply *</label>
+        <textarea class="form-control" id="replyBody" name="body" rows="7" required maxlength="10000"></textarea>
+        <div class="form-text">Sent from the website's email account. The client can reply straight back to your email address.</div>
+      </div>
+      <div class="modal-footer"><button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button><button class="btn btn-terra" type="submit"><i class="bi bi-send me-1"></i>Send reply</button></div>
+    </form>
+  </div></div></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="/js/admin.js"></script>
+</body>
+</html>
